@@ -7,9 +7,7 @@ async function main() {
 
 /* implicit variables: */ 
 } await main();
-
 }
-var GitHubSync = await __qblib_github_sync_js();
 /* global constants: */ const CSV_FILE  =   "spanish_dict.csv"; const STATS_FILE  =   "study_stats.csv"; const MAX_ENTRIES  =    50000; const MAX_SEARCH_RESULTS  =    200; const MAX_BTNS  =    95; const LIST_ROWS  =    6; 
 /* shared variables: */ var dict = QB.initArray([0], {spanish:'',english:'',weight:0,missed:0}); var dictCount = 0; var filteredIdx = QB.initArray([0], 0); var filteredCount = 0; var totalMatches = 0; var btns = QB.initArray([0], {x:0,y:0,w:0,h:0,label:'',action:'',param:''}); var btnCount = 0; var appMode = 0; var searchQuery = ''; var scrollOffset = 0; var selectedEntry = 0; var statusMsg = ''; var statusIsError = 0; var quizDirection = 0; var missedOnlyMode = 0; var quizQuestionIdx = 0; var lastQuestionIdx = 0; var quizChoices = QB.initArray([0], 0); var quizCorrectSlot = 0; var quizPickedSlot = 0; var quizScore = 0; var quizTotal = 0; var spellInput = ''; var spellShiftOn = 0; var spellChecked = 0; var spellWasCorrect = 0; var spellHintsUsed = 0; var addSpanish = ''; var addEnglish = ''; var addActiveField = 0; 
 /* static method variables: */ 
@@ -72,7 +70,7 @@ QB.setDataLabel('STARTERDICTDATA',  0);
    addSpanish = "";
    addEnglish = "";
    addActiveField = Math.round(  1 );
-   // GitHubSync.SyncOnStartup
+   if (window.GitHubSync) { await window.GitHubSync.SyncOnStartup(); }
    await sub_InitOrLoadDictionary();
    await sub_LoadStudyStats(  STATS_FILE);
    await sub_ApplySearchFilter();
@@ -159,7 +157,7 @@ if (QB.halted()) { return; };
       statusIsError = Math.round(  0 );
       statusMsg = "Add New Entry: Type Spanish & English, then tap SAVE ENTRY.";
       } } else if (___v140176 == "GH_CONFIG") {___v8626193: { 
-      // GitHubSync.Configure
+      if (window.GitHubSync) { window.GitHubSync.Configure(); }
       } } else if (___v140176 == "ADD_CHAR") {___v7904800: { 
       searchQuery =  searchQuery +  param;
       await sub_ApplySearchFilter();
@@ -314,7 +312,7 @@ if (QB.halted()) { return; };
    QB.arrayValue(dict, [ dictCount]).value .weight = Math.round(  3 );
    QB.arrayValue(dict, [ dictCount]).value .missed = Math.round(  0 );
    await sub_SaveFullDictionaryCSV();
-   // GitHubSync.PushCSV sClean, eClean
+  if (window.GitHubSync) { window.GitHubSync.PushCSV(sClean, eClean); }
    await sub_ApplySearchFilter();
    addSpanish = "";
    addEnglish = "";
