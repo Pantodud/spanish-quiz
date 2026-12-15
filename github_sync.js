@@ -39,7 +39,7 @@ window.GitHubSync = {
         const cfg = this.getConfig();
         if (!cfg.owner || !cfg.repo) return null;
         try {
-            const url = `https://github.com{cfg.owner}/${cfg.repo}/contents/${cfg.path}?ref=${cfg.branch}&t=${Date.now()}`;
+            const url = "https://github.com" + cfg.owner + "/" + cfg.repo + "/contents/" + cfg.path + "?ref=" + cfg.branch + "&t=" + Date.now();
             const headers = { "Accept": "application/vnd.github.raw+json" };
             if (cfg.token) headers["Authorization"] = `Bearer ${cfg.token}`;
 
@@ -72,7 +72,7 @@ window.GitHubSync = {
         const cfg = this.getConfig();
         if (!cfg.owner || !cfg.repo || !cfg.token) return;
 
-        const apiBase = `https://github.com{cfg.owner}/${cfg.repo}`;
+        const apiBase = "https://github.com" + cfg.owner + "/" + cfg.repo;
         const headers = {
             "Authorization": `Bearer ${cfg.token}`,
             "Content-Type": "application/json"
