@@ -1,7 +1,8 @@
 <html>
     <head>
         <meta charset="utf-8"/>
-        <meta name="viewport" content="width=980, initial-scale=0.4, minimum-scale=0.25, maximum-scale=3.0, user-scalable=yes">
+        <meta name="viewport" content="width=760, minimum-scale=0.5, maximum-scale=3.0, user-scalable=yes">
+        <meta name="apple-mobile-web-app-capable" content="yes">
         <link rel="manifest" href="manifest.json">
         <link rel="stylesheet" href="qbjs.css"></link>
         <style>
@@ -10,16 +11,14 @@
                 padding: 0;
                 background-color: #161a22;
                 overflow: auto;
-                touch-action: manipulation;
             }
             #gx-container {
-                width: 960px;
-                height: 740px;
+                width: 755px;
+                height: 705px;
                 margin: 0 auto;
+                overflow: hidden;
             }
             canvas {
-                max-width: 100%;
-                height: auto !important;
                 display: block;
             }
         </style>
@@ -48,10 +47,5 @@
                 c.appendChild(footer);
             }
         }
-    </script>
-</html>
-
-        });
-        fitScreen();
     </script>
 </html>
