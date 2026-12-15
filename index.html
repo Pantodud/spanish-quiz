@@ -1,30 +1,12 @@
 <html>
     <head>
         <meta charset="utf-8"/>
-        <meta name="viewport" content="width=760, minimum-scale=0.5, maximum-scale=3.0, user-scalable=yes">
-        <meta name="apple-mobile-web-app-capable" content="yes">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="manifest" href="manifest.json">
         <link rel="stylesheet" href="qbjs.css"></link>
-        <style>
-            html, body {
-                margin: 0;
-                padding: 0;
-                background-color: #161a22;
-                overflow: auto;
-            }
-            #gx-container {
-                width: 755px;
-                height: 705px;
-                margin: 0 auto;
-                overflow: hidden;
-            }
-            canvas {
-                display: block;
-            }
-        </style>
         <script type="text/javascript" src="pako.2.1.0.min.js"></script>
     </head>
-    <body onload="startProgram()">
+    <body onload="startProgram()" onresize="resizeScreen()">
         <div id="gx-container"></div>
         <div id="gx-footer" style="display:none">
             <div id="gx-link"><a href="https://github.com" target="_blank" title="Powered by QBJS"><img src="logo.png"></a></div>    
@@ -39,13 +21,24 @@
     <script language="javascript" src="program.js"></script>
     <script language="javascript">
         function startProgram() {
+            resizeScreen();
             __qbjs_run();
+            resizeScreen();
+        }
+        function resizeScreen() {
             var c = document.getElementById("gx-container");
-            var footer = document.getElementById("gx-footer");
-            if (footer && footer.parentNode != c) {
-                footer.style.display = "flex";
-                c.appendChild(footer);
+            c.style.width = window.innerWidth;
+            c.style.height = window.innerHeight;
+            var cv = GX.canvas();
+            if (cv) {
+                var footer = document.getElementById("gx-footer");
+                if (footer.parentNode != c) {
+                    footer.style.display = "flex";
+                    c.appendChild(footer);
+                }
+                QB.resize(c.clientWidth, c.clientHeight);
             }
         }
+        resizeScreen();
     </script>
 </html>
