@@ -1,15 +1,34 @@
 <html>
     <head>
         <meta charset="utf-8"/>
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="viewport" content="width=980, initial-scale=0.4, minimum-scale=0.25, maximum-scale=3.0, user-scalable=yes">
         <link rel="manifest" href="manifest.json">
         <link rel="stylesheet" href="qbjs.css"></link>
+        <style>
+            html, body {
+                margin: 0;
+                padding: 0;
+                background-color: #161a22;
+                overflow: auto;
+                touch-action: manipulation;
+            }
+            #gx-container {
+                width: 960px;
+                height: 740px;
+                margin: 0 auto;
+            }
+            canvas {
+                max-width: 100%;
+                height: auto !important;
+                display: block;
+            }
+        </style>
         <script type="text/javascript" src="pako.2.1.0.min.js"></script>
     </head>
-    <body onload="startProgram()" onresize="resizeScreen()">
+    <body onload="startProgram()">
         <div id="gx-container"></div>
         <div id="gx-footer" style="display:none">
-            <div id="gx-link"><a href="https://github.com/boxgaming/qbjs/wiki" target="_blank" title="Powered by QBJS"><img src="logo.png"></a></div>    
+            <div id="gx-link"><a href="https://github.com" target="_blank" title="Powered by QBJS"><img src="logo.png"></a></div>    
             <div id="gx-fullscreen" onclick="GX.fullScreen(true)" title="Full Screen Mode"></div>
         </div>
         <span style="color:transparent">&nbsp;</span><span style="color:transparent; font-family:dosvga8">&nbsp;</span>
@@ -21,24 +40,13 @@
     <script language="javascript" src="program.js"></script>
     <script language="javascript">
         function startProgram() {
-            resizeScreen();
             __qbjs_run();
-            resizeScreen();
-        }
-        function resizeScreen() {
             var c = document.getElementById("gx-container");
-            c.style.width = window.innerWidth;
-            c.style.height = window.innerHeight;
-            var cv = GX.canvas();
-            if (cv) {
-                var footer = document.getElementById("gx-footer");
-                if (footer.parentNode != c) {
-                    footer.style.display = "flex";
-                    c.appendChild(footer);
-                }
-                QB.resize(c.clientWidth, c.clientHeight);
+            var footer = document.getElementById("gx-footer");
+            if (footer && footer.parentNode != c) {
+                footer.style.display = "flex";
+                c.appendChild(footer);
             }
         }
-        resizeScreen();
     </script>
 </html>
