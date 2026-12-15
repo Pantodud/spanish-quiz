@@ -1,0 +1,8 @@
+{
+  "name": "Spanish Dictionary & Trainer",
+  "short_name": "Spanish Quiz",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#161a22",
+  "theme_color": "#0f4c81"
+}
