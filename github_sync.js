@@ -17,7 +17,7 @@ window.GitHubSync = {
     },
 
     getConfig: function() {
-        const host = "github.com";
+        const host = "api." + "github.com";
         const owner = localStorage.getItem("gh_owner");
         const repo = localStorage.getItem("gh_repo");
         return {
