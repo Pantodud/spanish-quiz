@@ -17,12 +17,16 @@ window.GitHubSync = {
     },
 
     getConfig: function() {
+        const host = "github.com";
+        const owner = localStorage.getItem("gh_owner");
+        const repo = localStorage.getItem("gh_repo");
         return {
-            owner: localStorage.getItem("gh_owner"),
-            repo: localStorage.getItem("gh_repo"),
+            owner: owner,
+            repo: repo,
             branch: localStorage.getItem("gh_branch") || "main",
             token: localStorage.getItem("gh_token"),
-            path: "spanish_dict.csv"
+            path: "spanish_dict.csv",
+            apiBase: "https://" + host + "/repos/" + owner + "/" + repo
         };
     },
 
@@ -39,9 +43,9 @@ window.GitHubSync = {
         const cfg = this.getConfig();
         if (!cfg.owner || !cfg.repo) return null;
         try {
-            const url = "https://github.com" + cfg.owner + "/" + cfg.repo + "/contents/" + cfg.path + "?ref=" + cfg.branch + "&t=" + Date.now();
+            const url = cfg.apiBase + "/contents/" + cfg.path + "?ref=" + encodeURIComponent(cfg.branch) + "&t=" + Date.now();
             const headers = { "Accept": "application/vnd.github.raw+json" };
-            if (cfg.token) headers["Authorization"] = `Bearer ${cfg.token}`;
+            if (cfg.token) headers["Authorization"] = "Bearer " + cfg.token;
 
             const res = await fetch(url, { headers });
             if (!res.ok) return null;
@@ -70,30 +74,38 @@ window.GitHubSync = {
 
     PushCSV: async function(spanish, english) {
         const cfg = this.getConfig();
-        if (!cfg.owner || !cfg.repo || !cfg.token) return;
+        if (!cfg.owner || !cfg.repo || !cfg.token) {
+            alert("GitHub Sync not configured yet. Tap the purple GITHUB button first.");
+            return;
+        }
 
-        const apiBase = "https://github.com" + cfg.owner + "/" + cfg.repo;
         const headers = {
-            "Authorization": `Bearer ${cfg.token}`,
-            "Content-Type": "application/json"
+            "Authorization": "Bearer " + cfg.token,
+            "Content-Type": "application/json",
+            "Accept": "application/vnd.github+json"
         };
 
         try {
+            // 1. Fetch current CSV text
             let currentText = await this.pullCSV();
             if (!currentText) currentText = '"Spanish","English"\n';
             const safeSpan = spanish.replace(/"/g, '""');
             const safeEng = english.replace(/"/g, '""');
-            const updatedText = currentText.trimEnd() + `\n"${safeSpan}","${safeEng}"\n`;
+            const updatedText = currentText.trimEnd() + '\n"' + safeSpan + '","' + safeEng + '"\n';
 
-            const refRes = await fetch(`${apiBase}/git/ref/heads/${cfg.branch}`, { headers });
+            // 2. Get latest commit SHA on branch
+            const refRes = await fetch(cfg.apiBase + "/git/ref/heads/" + encodeURIComponent(cfg.branch), { headers });
+            if (!refRes.ok) throw new Error("Branch lookup failed (" + refRes.status + "): Check username, repo, branch, or token.");
             const refData = await refRes.json();
             const latestCommitSha = refData.object.sha;
 
-            const commitRes = await fetch(`${apiBase}/git/commits/${latestCommitSha}`, { headers });
+            // 3. Get base tree SHA
+            const commitRes = await fetch(cfg.apiBase + "/git/commits/" + latestCommitSha, { headers });
             const commitData = await commitRes.json();
             const baseTreeSha = commitData.tree.sha;
 
-            const blobRes = await fetch(`${apiBase}/git/blobs`, {
+            // 4. Create Git Blob
+            const blobRes = await fetch(cfg.apiBase + "/git/blobs", {
                 method: "POST",
                 headers,
                 body: JSON.stringify({
@@ -101,9 +113,11 @@ window.GitHubSync = {
                     encoding: "base64"
                 })
             });
+            if (!blobRes.ok) throw new Error("Blob upload failed (" + blobRes.status + "): Check token write permissions.");
             const blobData = await blobRes.json();
 
-            const treeRes = await fetch(`${apiBase}/git/trees`, {
+            // 5. Create Git Tree
+            const treeRes = await fetch(cfg.apiBase + "/git/trees", {
                 method: "POST",
                 headers,
                 body: JSON.stringify({
@@ -118,24 +132,31 @@ window.GitHubSync = {
             });
             const treeData = await treeRes.json();
 
-            const newCommitRes = await fetch(`${apiBase}/git/commits`, {
+            // 6. Create Commit
+            const newCommitRes = await fetch(cfg.apiBase + "/git/commits", {
                 method: "POST",
                 headers,
                 body: JSON.stringify({
-                    message: `Add term: ${spanish}`,
+                    message: "Add term: " + spanish,
                     tree: treeData.sha,
                     parents: [latestCommitSha]
                 })
             });
             const newCommitData = await newCommitRes.json();
 
-            await fetch(`${apiBase}/git/refs/heads/${cfg.branch}`, {
+            // 7. Update Branch Reference
+            const patchRes = await fetch(cfg.apiBase + "/git/refs/heads/" + encodeURIComponent(cfg.branch), {
                 method: "PATCH",
                 headers,
                 body: JSON.stringify({ sha: newCommitData.sha })
             });
+            if (!patchRes.ok) throw new Error("Branch update failed (" + patchRes.status + ")");
+
+            alert("Synced to GitHub: " + spanish + " -> " + english);
         } catch (err) {
-            console.error("GitHub push failed (saved locally):", err);
+            alert("GitHub Sync Error: " + err.message);
+            console.error("GitHub push failed:", err);
         }
     }
 };
+
