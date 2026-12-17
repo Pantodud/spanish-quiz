@@ -416,22 +416,22 @@ if (QB.halted()) { return; };
    }
 }
 async function sub_InitOrLoadDictionary() {
-if (QB.halted()) { return; }; 
-/* implicit variables: */ 
-   var ff = 0;  /* INTEGER */ var lineNum = 0;  /* LONG */ 
-   var sVal = '';  /* STRING */ var eVal = '';  /* STRING */ 
+if (QB.halted()) { return; };
+/* implicit variables: */
+   var ff = 0;  /* INTEGER */ var lineNum = 0;  /* LONG */
+   var sVal = '';  /* STRING */ var eVal = '';  /* STRING */
    dictCount = Math.round(  0 );
    if (~(await QB.func__FileExists(  CSV_FILE)) ) {
       QB.sub_Restore('STARTERDICTDATA');
       var ___v4587751 = 0; ___l2417220: do { if (QB.halted()) { return; }___v4587751++;   if (___v4587751 % 100 == 0) { await QB.autoLimit(); }
-         var ___v8893418 = new Array( 2); QB.sub_Read(___v8893418);  sVal = ___v8893418[ 0];  eVal = ___v8893418[ 1]; 
+         var ___v8893418 = new Array( 2); QB.sub_Read(___v8893418);  sVal = ___v8893418[ 0];  eVal = ___v8893418[ 1];
          if ( sVal ==  "END_DATA" ) {
             break ___l2417220;
          }
          if ( dictCount < MAX_ENTRIES) {
             dictCount = Math.round(  dictCount +  1 );
-            QB.arrayValue(dict, [ dictCount]).value .spanish =  sVal;
-            QB.arrayValue(dict, [ dictCount]).value .english =  eVal;
+            QB.arrayValue(dict, [ dictCount]).value .spanish =  String(sVal).replace(/^\uFEFF/, "").normalize("NFC");
+            QB.arrayValue(dict, [ dictCount]).value .english =  String(eVal).normalize("NFC");
             QB.arrayValue(dict, [ dictCount]).value .weight = Math.round(  3 );
             QB.arrayValue(dict, [ dictCount]).value .missed = Math.round(  0 );
          }
@@ -444,13 +444,15 @@ if (QB.halted()) { return; };
    await QB.sub_Open(CSV_FILE, QB.INPUT, ff);
    lineNum = Math.round(  0 );
    var ___v1986333 = 0; ___l399634: while (~(QB.func_EOF(  ff))  &  dictCount < MAX_ENTRIES) { if (QB.halted()) { return; }___v1986333++;   if (___v1986333 % 100 == 0) { await QB.autoLimit(); }
-      var ___v785196 = new Array( 2); await QB.sub_InputFromFile(ff, ___v785196);    sVal = ___v785196[ 0];    eVal = ___v785196[ 1]; 
+      var ___v785196 = new Array( 2); await QB.sub_InputFromFile(ff, ___v785196);    sVal = ___v785196[ 0];    eVal = ___v785196[ 1];
       lineNum = Math.round(  lineNum +  1 );
-      if ( lineNum ==   1 & (QB.func_UCase( (QB.func__Trim(  sVal))))  ==  "SPANISH"  & (QB.func_UCase( (QB.func__Trim(  eVal))))  ==  "ENGLISH" ) {
-      } else if ((QB.func_Len( (QB.func__Trim(  sVal))))  > 0 & (QB.func_Len( (QB.func__Trim(  eVal))))  > 0) {
+      var cleanS = String(QB.func__Trim(sVal)).replace(/^\uFEFF/, "").normalize("NFC");
+      var cleanE = String(QB.func__Trim(eVal)).normalize("NFC");
+      if ( lineNum ==   1 & (QB.func_UCase(  cleanS))  ==  "SPANISH"  & (QB.func_UCase(  cleanE))  ==  "ENGLISH" ) {
+      } else if ((QB.func_Len(  cleanS))  > 0 & (QB.func_Len(  cleanE))  > 0) {
          dictCount = Math.round(  dictCount +  1 );
-         QB.arrayValue(dict, [ dictCount]).value .spanish = (await func_Utf8ToCp437( (QB.func__Trim(  sVal))));
-         QB.arrayValue(dict, [ dictCount]).value .english = (await func_Utf8ToCp437( (QB.func__Trim(  eVal))));
+         QB.arrayValue(dict, [ dictCount]).value .spanish =  cleanS;
+         QB.arrayValue(dict, [ dictCount]).value .english =  cleanE;
          QB.arrayValue(dict, [ dictCount]).value .weight = Math.round(  3 );
          QB.arrayValue(dict, [ dictCount]).value .missed = Math.round(  0 );
       }
